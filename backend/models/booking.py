@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field
 from typing import Optional
 from enum import Enum
 
@@ -11,7 +11,7 @@ class BookingStatus(str, Enum):
 class BookingBase(BaseModel):
     restaurant_id: str
     customer_name: str
-    customer_email: EmailStr
+    customer_email: str
     customer_phone: str
     date: str # ISO format YYYY-MM-DD
     time: str # HH:MM format

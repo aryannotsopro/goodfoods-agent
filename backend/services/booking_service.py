@@ -22,8 +22,11 @@ class BookingService:
             return [Booking(**b) for b in data]
 
     def _save_data(self):
-        with open(BOOKINGS_FILE, 'w', encoding='utf-8') as f:
-            json.dump([b.model_dump(mode='json') for b in self._bookings], f, indent=4)
+        try:
+            with open(BOOKINGS_FILE, 'w', encoding='utf-8') as f:
+                json.dump([b.model_dump(mode='json') for b in self._bookings], f, indent=4)
+        except OSError as e:
+            print(f"Skipping disk write (Serverless Read-Only Environment): {e}")
 
     def _get_table_capacity(self, party_size: int) -> str:
         if party_size <= 2: return "2-seater"
@@ -50,7 +53,10 @@ class BookingService:
         total_tables = getattr(restaurant.available_tables, table_type_attr, 0)
 
         # Count existing bookings for this table type, date, and hour
-        req_dt = datetime.strptime(f"{target_date} {target_time}", "%Y-%m-%d %H:%M")
+        try:
+            req_dt = datetime.strptime(f"{target_date} {target_time}", "%Y-%m-%d %H:%M")
+        except ValueError:
+            raise ValueError(f"Invalid date or time format provided by tools. Date must be YYYY-MM-DD (got {target_date}) and time must be HH:MM 24hr format (got {target_time}). Please correct this and try assigning the booking again.")
         
         overlapping_bookings = 0
         for b in self._bookings:

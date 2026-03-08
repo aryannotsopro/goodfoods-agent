@@ -18,13 +18,10 @@ class ToolOrchestrator:
     def get_all_tool_schemas(self):
         return [
             search_restaurants.get_schema(),
-            get_restaurant_details.get_schema(),
             check_availability.get_schema(),
             make_reservation.get_schema(),
             modify_reservation.get_schema(),
             cancel_reservation.get_schema(),
-            get_booking_status.get_schema(),
-            get_recommendations.get_schema()
         ]
 
     def execute_tool(self, name: str, arguments: str) -> str:
