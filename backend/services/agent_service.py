@@ -66,6 +66,13 @@ IMPORTANT RULES:
 
         history.append({"role": "user", "content": user_message})
 
+        # Trim history to prevent token overflow on Groq free tier (6000 TPM)
+        # Keep system prompt + last 10 messages max
+        if len(history) > 12:
+            system_msg = history[0]
+            history = [system_msg] + history[-10:]
+            self.sessions[session_id] = history
+
         tools = self.orchestrator.get_all_tool_schemas()
 
         MAX_TOOL_ROUNDS = 3  # Prevent infinite tool-calling loops
